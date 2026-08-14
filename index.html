@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise 1: Pronunciation Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #d9534f;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .question-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            background-color: #fafafa;
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 12px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .option-btn {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #fff;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            background-color: #eef2f5;
+        }
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        .option-btn.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        .explanation {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 15px;
+            background-color: #e8f4f8;
+            border-left: 4px solid #17a2b8;
+            border-radius: 4px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        .underline {
+            text-decoration: underline;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Exercise 1: Mark the letter A, B, C, or D to indicate the word whose underlined part differs from the other three in pronunciation in each of the following questions.</h2>
+    
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "1",
+        options: [
+            { text: "A. s<u>u</u>bject", p: "/ˈsʌbdʒɪkt/" },
+            { text: "B. h<u>u</u>ngry", p: "/ˈhʌŋɡri/" },
+            { text: "C. l<u>u</u>nch", p: "/lʌntʃ/" },
+            { text: "D. calc<u>u</u>lator", p: "/ˈkælkjuːleɪtər/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /juː/, các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "2",
+        options: [
+            { text: "A. st<u>u</u>dy", p: "/ˈstʌdi/" },
+            { text: "B. comp<u>u</u>ter", p: "/kəmˈpjuːtər/" },
+            { text: "C. <u>u</u>nderstand", p: "/ˌʌndərˈstænd/" },
+            { text: "D. s<u>u</u>nny", p: "/ˈsʌni/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /juː/, các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "3",
+        options: [
+            { text: "A. h<u>u</u>sband", p: "/ˈhʌzbənd/" },
+            { text: "B. st<u>u</u>dy", p: "/ˈstʌdi/" },
+            { text: "C. <u>u</u>ncle", p: "/ˈʌŋkl/" },
+            { text: "D. t<u>u</u>rn", p: "/tɜːrn/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /ɜːr/, các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "4",
+        options: [
+            { text: "A. l<u>a</u>rge", p: "/lɑːrdʒ/" },
+            { text: "B. sharp<u>e</u>ner", p: "/ˈʃɑːrpənər/" },
+            { text: "C. h<u>a</u>t", p: "/hæt/" },
+            { text: "D. st<u>a</u>r", p: "/stɑːr/" }
+        ],
+        correct: 2, // C
+        explain: "Phần gạch chân ở đáp án C phát âm là /æ/, các đáp án A và D phát âm là /ɑː/."
+    },
+    {
+        q: "5",
+        options: [
+            { text: "A. classm<u>a</u>te", p: "/ˈklæsmeɪt/" },
+            { text: "B. comp<u>a</u>ss", p: "/ˈkʌmpəs/" },
+            { text: "C. sm<u>a</u>rt", p: "/smɑːrt/" },
+            { text: "D. f<u>a</u>st", p: "/fæst/ hoặc /fɑːst/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /ə/ (âm sơ ngắn)."
+    },
+    {
+        q: "6",
+        options: [
+            { text: "A. <u>u</u>niform", p: "/ˈjuːnɪfɔːrm/" },
+            { text: "B. s<u>u</u>mmer", p: "/ˈsʌmər/" },
+            { text: "C. st<u>u</u>dent", p: "/ˈstjuːdnt/" },
+            { text: "D. comp<u>u</u>ter", p: "/kəmˈpjuːtər/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /ʌ/, các đáp án còn lại phát âm là /juː/ (hoặc /uː/)."
+    },
+    {
+        q: "7",
+        options: [
+            { text: "A. c<u>ou</u>ntry", p: "/ˈkʌntri/" },
+            { text: "B. gr<u>ou</u>p", p: "/ɡruːp/" },
+            { text: "C. y<u>ou</u>ng", p: "/jʌŋ/" },
+            { text: "D. d<u>ou</u>ble", p: "/ˈdʌbl/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /uː/, các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "8",
+        options: [
+            { text: "A. cl<u>a</u>ss", p: "/klæs/ hoặc /klɑːs/" },
+            { text: "B. f<u>a</u>st", p: "/fæst/ hoặc /fɑːst/" },
+            { text: "C. d<u>a</u>ncing", p: "/ˈdænsɪŋ/ hoặc /ˈdɑːnsɪŋ/" },
+            { text: "D. libr<u>a</u>ry", p: "/ˈlaɪbreri/ hoặc /ˈlaɪbrəri/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /e/ hoặc /ə/, các đáp án còn lại phát âm là /æ/ hoặc /ɑː/."
+    },
+    {
+        q: "9",
+        options: [
+            { text: "A. cl<u>e</u>ver", p: "/ˈklevər/" },
+            { text: "B. subj<u>e</u>ct", p: "/ˈsʌbdʒɪkt/ hoặc /ˈsʌbdʒekt/" },
+            { text: "C. r<u>e</u>staurant", p: "/ˈrestrɑːnt/" },
+            { text: "D. <u>E</u>nglish", p: "/ˈɪŋɡlɪʃ/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /ɪ/, các đáp án còn lại phát âm là /e/."
+    },
+    {
+        q: "10",
+        options: [
+            { text: "A. c<u>a</u>lculator", p: "/ˈkælkjuːleɪtər/" },
+            { text: "B. c<u>a</u>r", p: "/kɑːr/" },
+            { text: "C. f<u>a</u>st", p: "/fɑːst/" },
+            { text: "D. f<u>a</u>ther", p: "/ˈfɑːðər/" }
+        ],
+        correct: 0, // A
+        explain: "Phần gạch chân ở đáp án A phát âm là /æ/, các đáp án còn lại phát âm là /ɑː/."
+    },
+    {
+        q: "11",
+        options: [
+            { text: "A. br<u>o</u>ther", p: "/ˈbrʌðər/" },
+            { text: "B. v<u>o</u>lleyball", p: "/ˈvɑːlibɔːl/" },
+            { text: "C. c<u>o</u>mpany", p: "/ˈkʌmpəni/" },
+            { text: "D. M<u>o</u>nday", p: "/ˈmʌndeɪ/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /ɑː/ (hoặc /ɒ/), các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "12",
+        options: [
+            { text: "A. sm<u>a</u>rt", p: "/smɑːrt/" },
+            { text: "B. doll<u>a</u>r", p: "/ˈdɑːlər/" },
+            { text: "C. st<u>a</u>rt", p: "/stɑːrt/" },
+            { text: "D. guit<u>a</u>r", p: "/ɡɪˈtɑːr/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /ər/ (âm ơ không nhấn trọng âm), các đáp án còn lại phát âm là /ɑːr/."
+    },
+    {
+        q: "13",
+        options: [
+            { text: "A. <u>u</u>niform", p: "/ˈjuːnɪfɔːrm/" },
+            { text: "B. S<u>u</u>nday", p: "/ˈsʌndeɪ/" },
+            { text: "C. m<u>u</u>sic", p: "/ˈmjuːzɪk/" },
+            { text: "D. <u>u</u>nique", p: "/juːˈniːk/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /ʌ/, các đáp án còn lại phát âm là /juː/."
+    },
+    {
+        q: "14",
+        options: [
+            { text: "A. n<u>o</u>tebook", p: "/ˈnoʊtbʊk/" },
+            { text: "B. <u>o</u>ver", p: "/ˈoʊvər/" },
+            { text: "C. c<u>o</u>ver", p: "/ˈkʌvər/" },
+            { text: "D. vide<u>o</u>", p: "/ˈvɪdioʊ/" }
+        ],
+        correct: 2, // C
+        explain: "Phần gạch chân ở đáp án C phát âm là /ʌ/, các đáp án còn lại phát âm là /oʊ/."
+    },
+    {
+        q: "15",
+        options: [
+            { text: "A. M<u>a</u>rch", p: "/mɑːrtʃ/" },
+            { text: "B. sm<u>a</u>rt", p: "/smɑːrt/" },
+            { text: "C. w<u>a</u>rm", p: "/wɔːrm/" },
+            { text: "D. <u>a</u>rt", p: "/ɑːrt/" }
+        ],
+        correct: 2, // C
+        explain: "Phần gạch chân ở đáp án C phát âm là /ɔːr/, các đáp án còn lại phát âm là /ɑːr/."
+    },
+    {
+        q: "16",
+        options: [
+            { text: "A. st<u>u</u>dy", p: "/ˈstʌdi/" },
+            { text: "B. l<u>u</u>nch", p: "/lʌntʃ/" },
+            { text: "C. s<u>u</u>n", p: "/sʌn/" },
+            { text: "D. comp<u>u</u>ter", p: "/kəmˈpjuːtər/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /juː/, các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "17",
+        options: [
+            { text: "A. gramm<u>a</u>r", p: "/ˈɡræmər/" },
+            { text: "B. st<u>a</u>r", p: "/stɑːr/" },
+            { text: "C. h<u>a</u>rd", p: "/hɑːrd/" },
+            { text: "D. st<u>a</u>rt", p: "/stɑːrt/" }
+        ],
+        correct: 0, // A
+        explain: "Phần gạch chân ở đáp án A phát âm là /ər/, các đáp án còn lại phát âm là /ɑːr/."
+    },
+    {
+        q: "18",
+        options: [
+            { text: "A. c<u>o</u>me", p: "/kʌm/" },
+            { text: "B. s<u>o</u>meone", p: "/ˈsʌmwʌn/" },
+            { text: "C. br<u>o</u>ther", p: "/ˈbrʌðər/" },
+            { text: "D. v<u>o</u>lleyball", p: "/ˈvɑːlibɔːl/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /ɑː/ (hoặc /ɒ/), các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "19",
+        options: [
+            { text: "A. m<u>o</u>ther", p: "/ˈmʌðər/" },
+            { text: "B. n<u>o</u>", p: "/noʊ/" },
+            { text: "C. M<u>o</u>nday", p: "/ˈmʌndeɪ/" },
+            { text: "D. l<u>o</u>ve", p: "/lʌv/" }
+        ],
+        correct: 1, // B
+        explain: "Phần gạch chân ở đáp án B phát âm là /oʊ/, các đáp án còn lại phát âm là /ʌ/."
+    },
+    {
+        q: "20",
+        options: [
+            { text: "A. s<u>u</u>bject", p: "/ˈsʌbdʒɪkt/" },
+            { text: "B. st<u>u</u>dy", p: "/ˈstʌdi/" },
+            { text: "C. f<u>u</u>n", p: "/fʌn/" },
+            { text: "D. comp<u>u</u>ter", p: "/kəmˈpjuːtər/" }
+        ],
+        correct: 3, // D
+        explain: "Phần gạch chân ở đáp án D phát âm là /juː/, các đáp án còn lại phát âm là /ʌ/."
+    }
+];
+
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    
+    quizData.forEach((data, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        
+        let optionsHTML = '';
+        data.options.forEach((opt, optIdx) => {
+            optionsHTML += `
+                <button class="option-btn" onclick="checkAnswer(${index}, ${optIdx}, this)">
+                    ${opt.text}
+                </button>
+            `;
+        });
+
+        card.innerHTML = `
+            <div class="question-title">Question ${data.q}:</div>
+            <div class="options" id="options-${index}">
+                ${optionsHTML}
+            </div>
+            <div class="explanation" id="explain-${index}">
+                <strong>Giải thích:</strong> ${data.explain}<br>
+                <em>Phiên âm chi tiết:</em><br>
+                ${data.options.map(o => `${o.text}: <b>${o.p}</b>`).join('<br>')}
+            </div>
+        `;
+        
+        container.appendChild(card);
+    });
+}
+
+function checkAnswer(qIndex, selectedOpt, btn) {
+    const data = quizData[qIndex];
+    const optionsContainer = document.getElementById(`options-${qIndex}`);
+    const buttons = optionsContainer.getElementsByClassName('option-btn');
+    const explainDiv = document.getElementById(`explain-${qIndex}`);
+
+    // Vô hiệu hóa tất cả các nút trong câu hỏi này sau khi chọn
+    for (let b of buttons) {
+        b.disabled = true;
+    }
+
+    // Đánh dấu đúng / sai
+    if (selectedOpt === data.correct) {
+        btn.classList.add('correct');
+    } else {
+        btn.classList.add('incorrect');
+        // Hiện luôn đáp án đúng
+        buttons[data.correct].classList.add('correct');
+    }
+
+    // Hiển thị phần giải thích
+    explainDiv.style.display = 'block';
+}
+
+// Khởi chạy tạo câu hỏi
+renderQuiz();
+</script>
+
+</body>
+</html>
